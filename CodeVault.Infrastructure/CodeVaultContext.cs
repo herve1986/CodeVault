@@ -1,11 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using CodeVault.Infrastructure.Common;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage;
 using System.Reflection;
 
-namespace Koala.Infrastructure.Persistences;
+namespace CodeVault.Infrastructure;
 
-public sealed class CodeVaultContext (DbContextOptions<CodeVaultContext> options) : DbContext(options), IDataContext
+public sealed class CodeVaultContext(DbContextOptions<CodeVaultContext> options) : DbContext(options), IDataContext
 {
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
