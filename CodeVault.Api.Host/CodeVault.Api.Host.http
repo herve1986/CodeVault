@@ -1,0 +1,6 @@
+@CodeVault.Api.Host_HostAddress = http://localhost:5148
+
+GET {{CodeVault.Api.Host_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
