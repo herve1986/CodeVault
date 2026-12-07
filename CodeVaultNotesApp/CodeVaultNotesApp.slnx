@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../CodeVault.Application/CodeVault.Application.csproj" />
+  <Project Path="../CodeVault.Domain/CodeVault.Domain.csproj" />
+  <Project Path="../CodeVault.Infrastructure/CodeVault.Infrastructure.csproj" />
+  <Project Path="CodeVaultNotesApp.csproj" />
+</Solution>

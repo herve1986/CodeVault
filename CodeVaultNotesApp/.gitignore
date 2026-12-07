@@ -1,0 +1,21 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Compilation
+bin/
+obj/
+
+# Fichiers temporaires
+*.tmp
+*.log
+
+# Copilot
+CopilotIndices/
+
+# NuGet
+packages/
+
+
+
