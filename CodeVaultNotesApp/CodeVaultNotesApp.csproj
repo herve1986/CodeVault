@@ -26,19 +26,16 @@
 
     <TailwindInputCss>$(ProjectDir)wwwroot\app.css</TailwindInputCss>
     <TailwindOutputCss>$(ProjectDir)wwwroot\app.generated.css</TailwindOutputCss>
+    <UserSecretsId>e371962c-5a55-41fc-a76e-e05072242249</UserSecretsId>
   </PropertyGroup>
 
   <Target Name="TailwindCssBuild" BeforeTargets="Build">
-    <Message Text="Checking for Tailwind CLI for your OS..."/>
+    <Message Text="Checking for Tailwind CLI for your OS..." />
     <MakeDir Directories="$(TailwindToolsDir)" />
 
-    <DownloadFile Condition="!Exists($(TailwindExePath))"
-                  SourceUrl="$(TailwindDownloadUrl)"
-                  DestinationFolder="$(TailwindToolsDir)"
-                  DestinationFileName="$([System.IO.Path]::GetFileName($(TailwindExePath)))" />
+    <DownloadFile Condition="!Exists($(TailwindExePath))" SourceUrl="$(TailwindDownloadUrl)" DestinationFolder="$(TailwindToolsDir)" DestinationFileName="$([System.IO.Path]::GetFileName($(TailwindExePath)))" />
 
-    <Exec Condition="!$([MSBuild]::IsOSPlatform('Windows'))"
-          Command="chmod +x $(TailwindExePath)" />
+    <Exec Condition="!$([MSBuild]::IsOSPlatform('Windows'))" Command="chmod +x $(TailwindExePath)" />
 
     <Message Text="Building Tailwind CSS..." />
     <Exec Command="$(TailwindExePath) -i $(TailwindInputCss) -o $(TailwindOutputCss) --minify" />

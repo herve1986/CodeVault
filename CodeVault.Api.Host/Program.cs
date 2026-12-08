@@ -1,10 +1,12 @@
+using CodeVault.Api.Host;
+using CodeVault.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.ConfigureServices(builder.Configuration, builder.Environment);
+
 
 var app = builder.Build();
 
