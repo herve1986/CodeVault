@@ -16,6 +16,10 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\CodeVault.Application\CodeVault.Application.csproj" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TailwindToolsDir Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(USERPROFILE)\.tailwind\</TailwindToolsDir>
     <TailwindToolsDir Condition="!$([MSBuild]::IsOSPlatform('Windows'))">$(HOME)/.tailwind/</TailwindToolsDir>

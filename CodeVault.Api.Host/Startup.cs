@@ -3,9 +3,11 @@ using CodeVault.Application.Services;
 using CodeVault.Application.Services.Interfaces;
 using CodeVault.Infrastructure;
 using CodeVault.Infrastructure.Common;
-using Microsoft.EntityFrameworkCore;
-using System.Diagnostics;
 using CodeVault.Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
+using System.Diagnostics;
+using System.Reflection;
 
 namespace CodeVault.Api.Host;
 
@@ -19,6 +21,30 @@ public static class Startup
         {
             options.UseSqlServer(configuration.GetConnectionString("LocalWindowsConnection"))
                 .EnableSensitiveDataLogging(true);
+        });
+        services.AddEndpointsApiExplorer();
+        services.AddSwaggerGen(x =>
+        {
+            //https://localhost:7059/swagger
+
+            x.CustomSchemaIds(type => type.ToString().Replace("+", "."));
+            x.SwaggerDoc("v1", new OpenApiInfo
+            {
+                Title =
+                    $"CodeVault API ({environment.EnvironmentName} {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)})",
+                Version = "v1"
+            });
+
+            x.TagActionsBy(api => [api.GroupName ?? api.ActionDescriptor.RouteValues["controller"]]);
+            x.DocInclusionPredicate((_, __) => true);
+
+            x.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("oauth2", document)] = []
+            });
+
+            const string pathXmlDoc = "CodeVault.v1.Api";
+            if (File.Exists(pathXmlDoc)) x.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, pathXmlDoc));
         });
 
         services.AddScoped<INotebookRepository, NotebookRepository>();

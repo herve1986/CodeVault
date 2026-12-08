@@ -1,4 +1,5 @@
 using BlazorApp.Components;
+using BlazorApp.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -18,5 +19,10 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+
+builder.Services.AddHttpClient<NotebookApiClient>(client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7059/");
+});
 
 app.Run();
