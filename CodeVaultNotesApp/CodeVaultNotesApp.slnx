@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Docs/">
+    <File Path="README.md" />
+  </Folder>
   <Project Path="../CodeVault.Api.Host/CodeVault.Api.Host.csproj" Id="d9939aa5-2e32-49e4-865e-c172a2863ba8" />
   <Project Path="../CodeVault.Application/CodeVault.Application.csproj" />
   <Project Path="../CodeVault.Domain/CodeVault.Domain.csproj" />

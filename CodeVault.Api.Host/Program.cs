@@ -7,10 +7,10 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.ConfigureServices(builder.Configuration, builder.Environment);
 
-
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+app.Services.ResetDatabase();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

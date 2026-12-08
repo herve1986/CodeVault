@@ -10,9 +10,9 @@ public class DbInitializer
         context.Database.EnsureDeleted();
         context.Database.EnsureCreated();
 
-        var noteBook1 = new Notebook { Name = "C#" };
-        var noteBook2 = new Notebook { Name = "Python" };
-        var noteBook3 = new Notebook { Name = "Java" };
+        var noteBook1 = new Notebook {Id = Guid.NewGuid(), Name = "C#" };
+        var noteBook2 = new Notebook {Id = Guid.NewGuid(), Name = "Python" };
+        var noteBook3 = new Notebook {Id = Guid.NewGuid(), Name = "Java" };
 
         var note1 = new Note
         {
