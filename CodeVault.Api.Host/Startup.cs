@@ -1,7 +1,11 @@
-﻿using CodeVault.Infrastructure;
+﻿using CodeVault.Application.Notebooks;
+using CodeVault.Application.Services;
+using CodeVault.Application.Services.Interfaces;
+using CodeVault.Infrastructure;
 using CodeVault.Infrastructure.Common;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
+using CodeVault.Infrastructure.Repositories;
 
 namespace CodeVault.Api.Host;
 
@@ -16,6 +20,9 @@ public static class Startup
             options.UseSqlServer(configuration.GetConnectionString("LocalWindowsConnection"))
                 .EnableSensitiveDataLogging(true);
         });
+
+        services.AddScoped<INotebookRepository, NotebookRepository>();
+        services.AddScoped<INotebookService, NotebookService>();
 
         return services;
     }
