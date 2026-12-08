@@ -1,7 +1,10 @@
 @page "/codevault"
 @using BlazorApp.Models
 @using Microsoft.AspNetCore.Components.Forms
+@using global::CodeVault.Application.Dtos.NotebookDtos
 @inject NavigationManager NavigationManager
+@using BlazorApp.Services
+@inject NotebookApiClient NotebookApiClient
 
 <PageTitle>CodeVault</PageTitle>
 
@@ -25,7 +28,7 @@
 
                 <div class="mt-5 grid grid-cols-3 gap-3 text-center">
                     <div class="rounded-2xl bg-slate-950 p-3">
-                        <p class="text-xl font-semibold">@CodeVaultStore.Languages.Count</p>
+                        <p class="text-xl font-semibold">@notebooks.Count</p>
                         <p class="text-xs text-slate-400">Langages</p>
                     </div>
                     <div class="rounded-2xl bg-slate-950 p-3">
@@ -45,15 +48,23 @@
                     </div>
 
                     <div class="space-y-2">
-                        @foreach (var language in CodeVaultStore.Languages)
+                        @foreach (var notebook in notebooks)
                         {
-                            var isActive = selectedLanguage == language;
-                            <button class="@(isActive ? "flex w-full items-center justify-between rounded-2xl border border-cyan-400/40 bg-cyan-500/10 px-4 py-3 text-left text-cyan-100" : "flex w-full items-center justify-between rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-left text-slate-200 hover:border-slate-700 hover:bg-slate-900")" @onclick="@(() => SelectLanguage(language))">
+                            var isActive = selectedLanguage == notebook.Name;
+
+                            <button class="@(isActive
+                                    ? "flex w-full items-center justify-between rounded-2xl border border-cyan-400/40 bg-cyan-500/10 px-4 py-3 text-left text-cyan-100"
+                                    : "flex w-full items-center justify-between rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-left text-slate-200 hover:border-slate-700 hover:bg-slate-900")"
+                                    @onclick="() => SelectLanguage(notebook.Name)">
+
                                 <span class="flex items-center gap-3">
                                     <i class="fa-solid fa-code"></i>
-                                    <span>@language</span>
+                                    <span>@notebook.Name</span>
                                 </span>
-                                <span class="rounded-full bg-slate-900 px-2 py-1 text-xs text-slate-400">@CodeVaultStore.Notes.Count(x => x.Language == language)</span>
+
+                                <span class="rounded-full bg-slate-900 px-2 py-1 text-xs text-slate-400">
+                                    @CodeVaultStore.Notes.Count(x => x.Language == notebook.Name)
+                                </span>
                             </button>
                         }
                     </div>
@@ -165,5 +176,36 @@
     private void CreateNote()
     {
         NavigationManager.NavigateTo("/codevault/note/new");
+    }
+
+    private List<NotebookDto> notebooks = [];
+
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            Console.WriteLine("CodeVault : début du chargement");
+
+            notebooks = (await NotebookApiClient.GetAllAsync()).ToList();
+
+            Console.WriteLine($"CodeVault : {notebooks.Count} notebooks récupérés");
+
+            if (notebooks.Count > 0)
+            {
+                selectedLanguage = notebooks[0].Name;
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.ToString();
+            Console.WriteLine(ex.ToString());
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
 }
