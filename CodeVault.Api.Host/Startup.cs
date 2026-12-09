@@ -1,4 +1,5 @@
 ﻿using CodeVault.Application.Notebooks;
+using CodeVault.Application.Repositories;
 using CodeVault.Application.Services;
 using CodeVault.Application.Services.Interfaces;
 using CodeVault.Infrastructure;
@@ -49,6 +50,8 @@ public static class Startup
 
         services.AddScoped<INotebookRepository, NotebookRepository>();
         services.AddScoped<INotebookService, NotebookService>();
+        services.AddScoped<INoteRepository, NoteRepository>();
+        services.AddScoped<INoteService, NoteService>();
 
         return services;
     }

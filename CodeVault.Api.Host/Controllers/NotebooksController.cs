@@ -22,4 +22,28 @@ public class NotebooksController(INotebookService service) : ControllerBase
         var notebook = await service.GetNotebookByIdAsync(id, cancellationToken);
         return Ok(notebook);
     }
+
+    [HttpPost]
+    public async Task<ActionResult<NotebookDto>> Create(
+     [FromBody] CreateNotebookDto notebookDto, CancellationToken cancellationToken)
+    {
+        var createdNotebook = await service.CreateNotebookAsync(notebookDto, cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id = createdNotebook.Id }, createdNotebook);
+    }
+
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        await service.DeleteNotebookAsync(id, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<NotebookDto>> Update(Guid id, [FromBody] UpdateNotebookDto notebookDto, CancellationToken cancellationToken)
+    {
+        var updatedNotebook = await service.UpdateNotebookAsync(id, notebookDto, cancellationToken);
+        return Ok(updatedNotebook);
+    }
+
 }

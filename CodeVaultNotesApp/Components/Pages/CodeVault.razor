@@ -136,8 +136,8 @@
     private bool isLoadingNotes;
     private string? errorMessage;
 
-    private IEnumerable<NoteDto> notes =>
-        (selectedNotebook?.NoteDto ?? Enumerable.Empty<NoteDto>())
+    private IEnumerable<NotebookNoteDto> notes =>
+        (selectedNotebook?.NoteDto ?? Enumerable.Empty<NotebookNoteDto>())
             .OrderBy(x => x.Title);
 
     protected override async Task OnInitializedAsync() // On loading page

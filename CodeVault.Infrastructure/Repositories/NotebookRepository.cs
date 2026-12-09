@@ -13,9 +13,29 @@ public class NotebookRepository(CodeVaultContext codeVaultContext) : INotebookRe
           .ToListAsync(cancellationToken);
 
     public async Task<Notebook> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
-      
         await codeVaultContext.Set<Notebook>()
         .AsNoTracking()
         .Include(n => n.Notes)
         .FirstAsync(n => n.Id == id, cancellationToken);
+
+    async Task<Notebook> INotebookRepository.CreateAsync(Notebook notebook, CancellationToken cancellationToken)
+    {
+        codeVaultContext.Set<Notebook>().Add(notebook);
+        await codeVaultContext.SaveChangesAsync(cancellationToken);
+        return notebook;
+    }
+
+    async Task INotebookRepository.DeleteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        await codeVaultContext.Set<Notebook>()
+            .Where(n => n.Id == id)
+            .ExecuteDeleteAsync(cancellationToken);
+    }
+
+    async Task<Notebook> INotebookRepository.UpdateAsync(Notebook notebook, CancellationToken cancellationToken)
+    {
+        codeVaultContext.Set<Notebook>().Update(notebook);
+        await codeVaultContext.SaveChangesAsync(cancellationToken);
+        return notebook;
+    }
 }
