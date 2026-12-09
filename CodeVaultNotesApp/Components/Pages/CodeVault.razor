@@ -1,5 +1,6 @@
 @page "/"
 @page "/codevault"
+@using BlazorApp.Components.Notebook
 @using global::CodeVault.Application.Dtos.NotebookDtos
 @using BlazorApp.Services
 @inject NavigationManager NavigationManager
@@ -62,7 +63,7 @@
                                 <div class="flex items-center gap-2 ml-3">
 
                                     <button class="rounded-lg bg-blue-600 py-1 px-2 text-white transition hover:bg-blue-700 items-center justify-center"
-                                            @onclick="() => UpdateNotebook(notebook.Id)"
+                                            @onclick="() => OpenEditModal(notebook)"
                                             title="Modifier">
 
                                         <i class="fa-solid fa-pen-to-square text-xs"></i>
@@ -145,6 +146,12 @@
             </main>
         </div>
     </div>
+    @* Modal update notebook *@
+    <EditNotebookModal
+        IsVisible="@showEditModal"
+        NotebookName="@editingNotebookName"
+        OnSave="SaveNotebook"
+        OnCancel="CloseEditModal" />
 </div>
 
 @code {
@@ -155,6 +162,9 @@
     private bool isLoading = true;
     private bool isLoadingNotes;
     private string? errorMessage;
+    private bool showEditModal;
+    private Guid editingNotebookId;
+    private string editingNotebookName = "";
 
     private IEnumerable<NotebookNoteDto> notes =>
         (selectedNotebook?.NoteDto ?? Enumerable.Empty<NotebookNoteDto>())
@@ -260,6 +270,49 @@
                     await SelectNotebookByIdAsync(notebooks[0]);
                 }
             }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void OpenEditModal(NotebookDto notebook)
+    {
+        editingNotebookId = notebook.Id;
+        editingNotebookName = notebook.Name;
+        showEditModal = true;
+    }
+
+    private void CloseEditModal()
+    {
+        showEditModal = false;
+    }
+
+    private async Task SaveNotebook(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            errorMessage = "Le nom du notebook est obligatoire.";
+            return;
+        }
+
+        try
+        {
+            await NotebookApiClient.UpdateNotebookAsync(
+                editingNotebookId,
+                new UpdateNotebookDto { Name = name.Trim() },
+                CancellationToken.None);
+
+            notebooks = (await NotebookApiClient.GetAllAsync()).ToList();
+
+            var updated = notebooks.FirstOrDefault(
+                n => n.Id == editingNotebookId);
+
+            if (updated != null)
+                await SelectNotebookByIdAsync(updated);
+
+            showEditModal = false;
         }
         catch (Exception ex)
         {

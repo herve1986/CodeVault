@@ -1,0 +1,49 @@
+﻿@if (IsVisible)
+{
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+        <div class="w-full max-w-md rounded-2xl bg-slate-900 p-6">
+
+            <h2 class="mb-4 text-xl font-semibold text-white">
+                Modifier le notebook
+            </h2>
+
+            <input @bind="EditedNotebookName"
+                   class="w-full rounded-xl bg-slate-800 p-3 text-white"
+                   placeholder="Nom du notebook" />
+
+            <div class="mt-5 flex justify-end gap-3">
+                <button @onclick="Cancel"
+                        class="rounded-xl bg-slate-700 px-4 py-2">
+                    Annuler
+                </button>
+
+                <button @onclick="Save"
+                        class="rounded-xl bg-cyan-500 px-4 py-2 text-slate-950">
+                    Enregistrer
+                </button>
+            </div>
+
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter] public string NotebookName { get; set; } = "";
+
+    [Parameter] public EventCallback<string> OnSave { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private string EditedNotebookName { get; set; } = "";
+
+    protected override void OnParametersSet()
+    {
+        EditedNotebookName = NotebookName;
+    }
+
+    private Task Save() =>
+        OnSave.InvokeAsync(EditedNotebookName);
+
+    private Task Cancel() =>
+        OnCancel.InvokeAsync();
+}
