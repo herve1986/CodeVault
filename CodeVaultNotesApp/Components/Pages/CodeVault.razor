@@ -1,9 +1,8 @@
+@page "/"
 @page "/codevault"
-@using BlazorApp.Models
-@using Microsoft.AspNetCore.Components.Forms
 @using global::CodeVault.Application.Dtos.NotebookDtos
-@inject NavigationManager NavigationManager
 @using BlazorApp.Services
+@inject NavigationManager NavigationManager
 @inject NotebookApiClient NotebookApiClient
 
 <PageTitle>CodeVault</PageTitle>
@@ -11,6 +10,7 @@
 <div class="min-h-screen bg-slate-950 text-slate-100">
     <div class="mx-auto min-h-screen max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <div class="flex flex-col gap-6 lg:flex-row">
+
             <aside class="rounded-3xl border border-slate-800 bg-slate-900/60 p-5 lg:w-80">
                 <div class="flex items-center gap-3">
                     <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-cyan-500/15 text-cyan-300">
@@ -26,18 +26,14 @@
                     Un cahier simple pour classer tes notes de programmation par langage.
                 </p>
 
-                <div class="mt-5 grid grid-cols-3 gap-3 text-center">
+                <div class="mt-5 grid grid-cols-2 gap-3 text-center">
                     <div class="rounded-2xl bg-slate-950 p-3">
                         <p class="text-xl font-semibold">@notebooks.Count</p>
                         <p class="text-xs text-slate-400">Langages</p>
                     </div>
                     <div class="rounded-2xl bg-slate-950 p-3">
-                        <p class="text-xl font-semibold">@filteredNotes.Count()</p>
+                        <p class="text-xl font-semibold">@(selectedNotebook?.NoteDto?.Count ?? 0)</p>
                         <p class="text-xs text-slate-400">Notes</p>
-                    </div>
-                    <div class="rounded-2xl bg-slate-950 p-3">
-                        <p class="text-xl font-semibold">@CodeVaultStore.Notes.Count(x => x.IsFavorite)</p>
-                        <p class="text-xs text-slate-400">Favoris</p>
                     </div>
                 </div>
 
@@ -50,20 +46,15 @@
                     <div class="space-y-2">
                         @foreach (var notebook in notebooks)
                         {
-                            var isActive = selectedLanguage == notebook.Name;
+                            var isActive = selectedNotebookId == notebook.Id;
 
                             <button class="@(isActive
                                     ? "flex w-full items-center justify-between rounded-2xl border border-cyan-400/40 bg-cyan-500/10 px-4 py-3 text-left text-cyan-100"
                                     : "flex w-full items-center justify-between rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-left text-slate-200 hover:border-slate-700 hover:bg-slate-900")"
-                                    @onclick="() => SelectLanguage(notebook.Name)">
-
+                                    @onclick="() => SelectNotebookByIdAsync(notebook)">
                                 <span class="flex items-center gap-3">
                                     <i class="fa-solid fa-code"></i>
                                     <span>@notebook.Name</span>
-                                </span>
-
-                                <span class="rounded-full bg-slate-900 px-2 py-1 text-xs text-slate-400">
-                                    @CodeVaultStore.Notes.Count(x => x.Language == notebook.Name)
                                 </span>
                             </button>
                         }
@@ -80,14 +71,8 @@
                         </div>
 
                         <div class="flex flex-col gap-3 sm:flex-row">
-                            <div class="relative">
-                                <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">
-                                    <i class="fa-solid fa-magnifying-glass"></i>
-                                </span>
-                                <InputText @bind-Value="searchText" class="w-full rounded-2xl border border-slate-800 bg-slate-950 py-3 pl-11 pr-4 text-sm text-slate-100 outline-none placeholder:text-slate-500 sm:w-72" placeholder="Rechercher une notion..." />
-                            </div>
-
-                            <button class="rounded-2xl bg-cyan-500 px-5 py-3 text-sm font-medium text-slate-950 transition hover:bg-cyan-400" @onclick="CreateNote">
+                            <button class="rounded-2xl bg-cyan-500 px-5 py-3 text-sm font-medium text-slate-950 transition hover:bg-cyan-400"
+                                    @onclick="CreateNote">
                                 <i class="fa-solid fa-plus mr-2"></i>Nouvelle note
                             </button>
                         </div>
@@ -95,36 +80,34 @@
                 </div>
 
                 <div class="mt-6 flex flex-wrap items-center gap-3">
-                    <button class="@(showFavoritesOnly ? "rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-sm text-amber-200" : "rounded-full border border-slate-800 bg-slate-900 px-4 py-2 text-sm text-slate-300")" @onclick="ToggleFavoritesFilter">
-                        <i class="fa-solid fa-star mr-2"></i>Favoris seulement
-                    </button>
-                    <span class="rounded-full border border-slate-800 px-4 py-2 text-sm text-slate-400">@filteredNotes.Count() résultat(s)</span>
+                    <span class="rounded-full border border-slate-800 px-4 py-2 text-sm text-slate-400">
+                        @notes.Count() résultat(s)
+                    </span>
                 </div>
 
                 <div class="mt-6 grid gap-4">
-                    @if (filteredNotes.Any())
+                    @if (isLoading || isLoadingNotes)
                     {
-                        @foreach (var note in filteredNotes)
+                        <p class="text-sm text-slate-400">Chargement...</p>
+                    }
+                    else if (errorMessage is not null)
+                    {
+                        <p class="text-sm text-red-400">@errorMessage</p>
+                    }
+                    else if (notes.Any())
+                    {
+                        @foreach (var note in notes)
                         {
-                            <button class="w-full rounded-3xl border border-slate-800 bg-slate-900/70 p-5 text-left transition hover:border-cyan-400/40 hover:bg-slate-900" @onclick="@(() => OpenNote(note.Id))">
+                            <button class="w-full rounded-3xl border border-slate-800 bg-slate-900/70 p-5 text-left transition hover:border-cyan-400/40 hover:bg-slate-900"
+                                    @onclick="() => OpenNote(note.Id)">
                                 <div class="flex items-start justify-between gap-4">
                                     <div>
-                                        <div class="flex items-center gap-3">
-                                            <h3 class="text-lg font-semibold text-slate-100">@note.Title</h3>
-                                            @if (note.IsFavorite)
-                                            {
-                                                <span class="text-amber-300"><i class="fa-solid fa-star"></i></span>
-                                            }
-                                        </div>
+                                        <h3 class="text-lg font-semibold text-slate-100">@note.Title</h3>
                                         <p class="mt-2 line-clamp-2 text-sm text-slate-400">@note.Definition</p>
                                     </div>
-                                    <span class="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-400">@note.Language</span>
+                                    <span class="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-400">@selectedLanguage</span>
                                 </div>
-
-                                <div class="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                                    <span><i class="fa-regular fa-clock mr-2"></i>@note.UpdatedAt.ToString("dd/MM/yyyy")</span>
-                                    <span class="text-slate-600">Cliquer pour ouvrir la fiche</span>
-                                </div>
+                                <div class="mt-4 text-xs text-slate-600">Cliquer pour ouvrir la fiche</div>
                             </button>
                         }
                     }
@@ -145,67 +128,64 @@
 </div>
 
 @code {
-    private string selectedLanguage = "C#";
-    private string searchText = string.Empty;
-    private bool showFavoritesOnly;
-
-    private IEnumerable<CodeNoteModel> filteredNotes => CodeVaultStore.Notes
-        .Where(x => x.Language == selectedLanguage)
-        .Where(x => string.IsNullOrWhiteSpace(searchText)
-            || x.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase)
-            || x.Definition.Contains(searchText, StringComparison.OrdinalIgnoreCase))
-        .Where(x => !showFavoritesOnly || x.IsFavorite)
-        .OrderByDescending(x => x.IsFavorite)
-        .ThenByDescending(x => x.UpdatedAt);
-
-    private void SelectLanguage(string language)
-    {
-        selectedLanguage = language;
-    }
-
-    private void ToggleFavoritesFilter()
-    {
-        showFavoritesOnly = !showFavoritesOnly;
-    }
-
-    private void OpenNote(Guid noteId)
-    {
-        NavigationManager.NavigateTo($"/codevault/note/{noteId}");
-    }
-
-    private void CreateNote()
-    {
-        NavigationManager.NavigateTo("/codevault/note/new");
-    }
-
     private List<NotebookDto> notebooks = [];
-
+    private NotebookGetByIdDto? selectedNotebook;
+    private Guid? selectedNotebookId;
+    private string selectedLanguage = string.Empty;
     private bool isLoading = true;
+    private bool isLoadingNotes;
     private string? errorMessage;
 
-    protected override async Task OnInitializedAsync()
+    private IEnumerable<NoteDto> notes =>
+        (selectedNotebook?.NoteDto ?? Enumerable.Empty<NoteDto>())
+            .OrderBy(x => x.Title);
+
+    protected override async Task OnInitializedAsync() // On loading page
     {
         try
         {
-            Console.WriteLine("CodeVault : début du chargement");
-
             notebooks = (await NotebookApiClient.GetAllAsync()).ToList();
-
-            Console.WriteLine($"CodeVault : {notebooks.Count} notebooks récupérés");
 
             if (notebooks.Count > 0)
             {
-                selectedLanguage = notebooks[0].Name;
+                await SelectNotebookByIdAsync(notebooks[0]);
             }
         }
         catch (Exception ex)
         {
-            errorMessage = ex.ToString();
-            Console.WriteLine(ex.ToString());
+            errorMessage = ex.Message;
         }
         finally
         {
             isLoading = false;
         }
     }
+
+    private async Task SelectNotebookByIdAsync(NotebookDto notebook)
+    {
+        selectedNotebookId = notebook.Id;
+        selectedLanguage = notebook.Name;
+        isLoadingNotes = true;
+        errorMessage = null;
+
+        try
+        {
+            selectedNotebook = await NotebookApiClient.GetByIdAsync(notebook.Id);
+        }
+        catch (Exception ex)
+        {
+            selectedNotebook = null;
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoadingNotes = false;
+        }
+    }
+
+    private void OpenNote(Guid noteId) =>
+        NavigationManager.NavigateTo($"/codevault/note/{noteId}");
+
+    private void CreateNote() =>
+        NavigationManager.NavigateTo("/codevault/note/new");
 }

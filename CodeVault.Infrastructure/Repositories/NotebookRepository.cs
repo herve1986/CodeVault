@@ -12,4 +12,10 @@ public class NotebookRepository(CodeVaultContext codeVaultContext) : INotebookRe
           .OrderBy(n => n.Name)
           .ToListAsync(cancellationToken);
 
+    public async Task<Notebook> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
+      
+        await codeVaultContext.Set<Notebook>()
+        .AsNoTracking()
+        .Include(n => n.Notes)
+        .FirstAsync(n => n.Id == id, cancellationToken);
 }

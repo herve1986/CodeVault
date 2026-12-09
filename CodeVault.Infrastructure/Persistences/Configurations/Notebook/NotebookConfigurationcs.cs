@@ -12,7 +12,7 @@ public class NotebookConfigurationcs : IEntityTypeConfiguration<Domain.Notebook>
            .HasMaxLength(64)
            .IsRequired();
         builder.
-            HasMany(x => x.Note)
+            HasMany(x => x.Notes)
            .WithOne(x => x.Notebook)
            .HasForeignKey(x => x.NotebookId)
            .OnDelete(DeleteBehavior.Cascade);

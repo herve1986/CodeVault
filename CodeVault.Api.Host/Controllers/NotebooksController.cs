@@ -14,4 +14,12 @@ public class NotebooksController(INotebookService service) : ControllerBase
         var notebooks = await service.GetAllNotebooksAsync(cancellationToken);
         return Ok(notebooks);
     }
+
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<NotebookGetByIdDto>> GetById(Guid id, CancellationToken cancellationToken)
+    {
+        var notebook = await service.GetNotebookByIdAsync(id, cancellationToken);
+        return Ok(notebook);
+    }
 }

@@ -17,4 +17,25 @@ public class NotebookService(INotebookRepository notebookRepository): INotebookS
             Name = n.Name
         }).ToList();
     }
+
+    public async Task<NotebookGetByIdDto> GetNotebookByIdAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var notebook = await notebookRepository.GetByIdAsync(id, cancellationToken);
+
+        if (notebook is null)
+        {
+            throw new Exception($"Notebook with ID {id} not found.");
+        }
+
+        return new NotebookGetByIdDto
+        {
+            Id = notebook.Id,
+            NoteDto = notebook.Notes.Select(n => new NoteDto
+            {
+                Id = n.Id,
+                Title = n.Title,
+                Definition = n.Definition
+            }).ToList()
+        };
+    }
 }
