@@ -17,14 +17,11 @@
                         <i class="fa-solid fa-book-bookmark text-lg"></i>
                     </div>
                     <div>
-                        <p class="text-xs uppercase tracking-[0.3em] text-slate-400">Projet</p>
                         <h1 class="text-2xl font-semibold">CodeVault</h1>
                     </div>
                 </div>
 
-                <p class="mt-4 text-sm leading-6 text-slate-400">
-                    Un cahier simple pour classer tes notes de programmation par langage.
-                </p>
+               
 
                 <div class="mt-5 grid grid-cols-2 gap-3 text-center">
                     <div class="rounded-2xl bg-slate-950 p-3">
@@ -48,15 +45,39 @@
                         {
                             var isActive = selectedNotebookId == notebook.Id;
 
-                            <button class="@(isActive
-                                    ? "flex w-full items-center justify-between rounded-2xl border border-cyan-400/40 bg-cyan-500/10 px-4 py-3 text-left text-cyan-100"
-                                    : "flex w-full items-center justify-between rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-left text-slate-200 hover:border-slate-700 hover:bg-slate-900")"
-                                    @onclick="() => SelectNotebookByIdAsync(notebook)">
-                                <span class="flex items-center gap-3">
+                            <div class="@(isActive
+                                 ? "flex w-full items-center justify-between rounded-2xl border border-cyan-400/40 bg-cyan-500/10 px-4 py-3 text-left text-cyan-100"
+                                 : "flex w-full items-center justify-between rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-left text-slate-200 hover:border-slate-700 hover:bg-slate-900")">
+
+                                <!-- Select notebook -->
+                                <button class="flex flex-1 items-center gap-3 text-left"
+                                        @onclick="() => SelectNotebookByIdAsync(notebook)">
+
                                     <i class="fa-solid fa-code"></i>
                                     <span>@notebook.Name</span>
-                                </span>
-                            </button>
+
+                                </button>
+
+                                <!-- Actions -->
+                                <div class="flex items-center gap-2 ml-3">
+
+                                    <button class="rounded-lg bg-blue-600 py-1 px-2 text-white transition hover:bg-blue-700 items-center justify-center"
+                                            @onclick="() => UpdateNotebook(notebook.Id)"
+                                            title="Modifier">
+
+                                        <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                    </button>
+
+                                    <button class="rounded-lg bg-red-600 py-1 px-2 text-white transition hover:bg-red-700 items-center justify-center"
+                                            @onclick="() => DeleteNotebook(notebook.Id)"
+                                            title="Supprimer">
+
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+
+                                </div>
+
+                            </div>
                         }
                     </div>
                 </div>
@@ -66,7 +87,6 @@
                 <div class="rounded-3xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
                     <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div>
-                            <p class="text-sm text-cyan-300">Premier jet minimaliste</p>
                             <h2 class="text-2xl font-semibold sm:text-3xl">Mes notes @selectedLanguage</h2>
                         </div>
 
@@ -188,4 +208,62 @@
 
     private void CreateNote() =>
         NavigationManager.NavigateTo("/codevault/note/new");
+
+    private async Task UpdateNotebook(Guid notebookId)
+    {
+        try
+        {
+            await NotebookApiClient.UpdateNotebookAsync(
+                notebookId,
+                new UpdateNotebookDto 
+                {
+                    Name = selectedLanguage 
+                },
+                CancellationToken.None);
+
+            // Reload notebooks
+            notebooks = (await NotebookApiClient.GetAllAsync()).ToList();
+
+            // Reload the selected notebook to reflect the updated name
+            var updatedNotebook = notebooks.FirstOrDefault(n => n.Id == notebookId);
+
+            if (updatedNotebook != null)
+            {
+                await SelectNotebookByIdAsync(updatedNotebook);
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private async Task DeleteNotebook(Guid notebookId)
+    {
+        try
+        {
+            await NotebookApiClient.DeleteNotebookAsync(notebookId, CancellationToken.None);
+        
+            // Reload notebooks
+            notebooks = (await NotebookApiClient.GetAllAsync()).ToList();
+
+            // if the deleted notebook was selected
+            if (selectedNotebookId == notebookId)
+            {
+                selectedNotebook = null;
+                selectedNotebookId = null;
+                selectedLanguage = string.Empty;
+
+                // select the first notebook if available
+                if (notebooks.Count > 0)
+                {
+                    await SelectNotebookByIdAsync(notebooks[0]);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
 }

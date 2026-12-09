@@ -17,4 +17,29 @@ public class NotebookApiClient(HttpClient httpClient)
             $"api/Notebooks/{id}",
             cancellationToken) ?? throw new InvalidOperationException($"Notebook with ID {id} not found.");
     }
+
+    public async Task DeleteNotebookAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var response = await httpClient.DeleteAsync(
+            $"api/Notebooks/{id}",
+            cancellationToken);
+
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task<NotebookGetByIdDto> UpdateNotebookAsync( 
+        Guid id, 
+        UpdateNotebookDto updateNotebookDto,
+        CancellationToken cancellationToken)
+    {
+        var response = await httpClient.PutAsJsonAsync(
+            $"api/Notebooks/{id}",
+            updateNotebookDto,
+            cancellationToken) ?? throw new InvalidOperationException($"Notebook with ID {id} not found.");
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<NotebookGetByIdDto>(cancellationToken: cancellationToken)
+            ?? throw new InvalidOperationException($"Failed to update notebook with ID {id}.");
+    }
 }
