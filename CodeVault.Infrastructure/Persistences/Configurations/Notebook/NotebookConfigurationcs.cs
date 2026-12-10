@@ -9,7 +9,6 @@ public class NotebookConfigurationcs : IEntityTypeConfiguration<Domain.Notebook>
     {
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Name)
-           .HasMaxLength(64)
            .IsRequired();
         builder.
             HasMany(x => x.Notes)

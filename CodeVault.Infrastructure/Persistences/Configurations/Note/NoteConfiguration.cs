@@ -8,13 +8,10 @@ namespace CodeVault.Infrastructure.Persistences.Configurations.Note
         {
             builder.HasKey(x => x.Id);
             builder.Property(x => x.Title)
-               .HasMaxLength(64)
                .IsRequired();
             builder.Property(x => x.Example)
-                .HasMaxLength(2048)
                 .IsRequired(false);
             builder.Property(x => x.Definition)
-                .HasMaxLength(2048)
                 .IsRequired(false);
         }
     }
