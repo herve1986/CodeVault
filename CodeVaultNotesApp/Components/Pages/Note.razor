@@ -1,0 +1,144 @@
+@page "/codevault/note/{NoteId:guid}"
+@using global::CodeVault.Application.Dtos.NoteDtos
+@using BlazorApp.Services
+@inject NavigationManager NavigationManager
+@inject NoteApiClient NoteApiClient
+
+<PageTitle>@(note?.Title ?? "Note") - CodeVault</PageTitle>
+
+<div class="min-h-screen bg-slate-950 text-slate-100">
+    <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+
+        <div class="mb-6 flex items-center justify-between gap-3">
+            <div>
+                <p class="text-sm text-cyan-300">Fiche de note</p>
+                <h1 class="text-2xl font-semibold sm:text-3xl">
+                    @(note?.Title ?? "Note")
+                </h1>
+
+                @if (note is not null)
+                    {
+                        <button class="rounded-lg bg-blue-600 py-1 px-2 text-white transition hover:bg-blue-700"
+                                @onclick="() => OpenEditModal(note)"
+                                title="Modifier">
+                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                        </button>
+                    }
+
+                @* <button class="rounded-lg bg-red-600 py-1 px-2 text-white transition hover:bg-red-700 items-center justify-center"
+                        @onclick="() => DeleteNotebook(note.Id)"
+                        title="Supprimer">
+
+                    <i class="fa-solid fa-trash-can text-xs"></i>
+                </button> *@
+            </div>
+
+            <button type="button"
+                    class="rounded-2xl border border-slate-700 px-4 py-3 text-sm text-slate-200 hover:bg-slate-900"
+                    @onclick="BackToVault">
+                <i class="fa-solid fa-arrow-left mr-2"></i>
+                Retour
+            </button>
+        </div>
+
+        @if (isLoading)
+        {
+            <p class="text-sm text-slate-400">Chargement...</p>
+        }
+        else if (notFound)
+        {
+            <div class="rounded-3xl border border-dashed border-slate-700 bg-slate-900/50 p-10 text-center">
+                <h2 class="text-lg font-semibold">Note introuvable</h2>
+                <p class="mt-2 text-sm text-slate-400">
+                    La note demandée n'existe pas ou a été supprimée.
+                </p>
+            </div>
+        }
+        else if (errorMessage is not null)
+        {
+            <div class="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+                @errorMessage
+            </div>
+        }
+        else if (note is not null)
+        {
+            <section class="rounded-3xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
+                <div class="space-y-6 text-sm">
+                    <div>
+                        <p class="mb-2 text-xs uppercase tracking-[0.2em] text-slate-500">
+                            Définition
+                        </p>
+                        <div class="whitespace-pre-wrap rounded-2xl bg-slate-950 p-4 text-slate-300">
+                            @note.Definition
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="mb-2 text-xs uppercase tracking-[0.2em] text-slate-500">
+                            Exemple
+                        </p>
+                        <div class="whitespace-pre-wrap rounded-2xl bg-slate-950 p-4 text-slate-200">
+                            @note.Example
+                        </div>
+                    </div>
+                </div>
+            </section>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public Guid NoteId { get; set; }
+
+    private NoteByIdDto? note;
+    private bool isLoading = true;
+    private bool notFound;
+    private string? errorMessage;
+    private bool showEditModal;
+    private string editingNoteDefinition = "";
+    private string editingNoteExample = "";
+    private string editingNoteTitle = "";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        notFound = false;
+        errorMessage = null;
+        note = null;
+
+        try
+        {
+            note = await NoteApiClient.GetNoteByIdAsync(NoteId);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            notFound = true;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Erreur lors du chargement de la note : {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void BackToVault() =>
+        NavigationManager.NavigateTo("/codevault");
+
+
+    private void OpenEditModal(NoteByIdDto noteByIdDto)
+    {
+        editingNoteTitle = noteByIdDto.Title;
+        editingNoteDefinition = noteByIdDto.Definition ?? "";
+        editingNoteExample = noteByIdDto.Example ?? "";
+        showEditModal = true;
+    }
+
+    private void CloseEditModal()
+    {
+        showEditModal = false;
+    }
+}

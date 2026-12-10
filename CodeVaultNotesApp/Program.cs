@@ -11,6 +11,11 @@ builder.Services.AddHttpClient<NotebookApiClient>(client =>
     client.BaseAddress = new Uri("https://localhost:7059/");
 });
 
+builder.Services.AddHttpClient<NoteApiClient>(client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7059/");
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
