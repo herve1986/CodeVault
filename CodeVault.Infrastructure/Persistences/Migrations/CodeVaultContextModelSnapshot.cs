@@ -29,12 +29,10 @@ namespace CodeVault.Infrastructure.Persistences.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Definition")
-                        .IsRequired()
                         .HasMaxLength(2048)
                         .HasColumnType("nvarchar(2048)");
 
                     b.Property<string>("Example")
-                        .IsRequired()
                         .HasMaxLength(2048)
                         .HasColumnType("nvarchar(2048)");
 
@@ -72,7 +70,7 @@ namespace CodeVault.Infrastructure.Persistences.Migrations
             modelBuilder.Entity("CodeVault.Domain.Note", b =>
                 {
                     b.HasOne("CodeVault.Domain.Notebook", "Notebook")
-                        .WithMany("Note")
+                        .WithMany("Notes")
                         .HasForeignKey("NotebookId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -82,7 +80,7 @@ namespace CodeVault.Infrastructure.Persistences.Migrations
 
             modelBuilder.Entity("CodeVault.Domain.Notebook", b =>
                 {
-                    b.Navigation("Note");
+                    b.Navigation("Notes");
                 });
 #pragma warning restore 612, 618
         }
