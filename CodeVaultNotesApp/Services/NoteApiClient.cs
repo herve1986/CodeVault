@@ -35,7 +35,7 @@ public class NoteApiClient(HttpClient httpClient)
                 "Impossible de récupérer la note.");
     }
 
-    public async Task<NoteDto> UpdateNoteAsync(
+    public async Task<UpdateNoteDto> UpdateNoteAsync(
         Guid id,
         UpdateNoteDto updateNoteDto,
         CancellationToken cancellationToken = default)
@@ -45,7 +45,7 @@ public class NoteApiClient(HttpClient httpClient)
             updateNoteDto,
             cancellationToken);
         response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<NoteDto>(
+        return await response.Content.ReadFromJsonAsync<UpdateNoteDto>(
             cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException(
                 "Impossible de récupérer la note mise à jour.");

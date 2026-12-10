@@ -3,6 +3,7 @@
 @using BlazorApp.Services
 @inject NavigationManager NavigationManager
 @inject NoteApiClient NoteApiClient
+@using BlazorApp.Components.Notes
 
 <PageTitle>@(note?.Title ?? "Note") - CodeVault</PageTitle>
 
@@ -85,6 +86,13 @@
             </section>
         }
     </div>
+     <EditNoteModal IsVisible="@showEditModal"
+                   NoteTitle="@(note?.Title ?? "")"
+                   NoteDefinition="@note?.Definition"
+                   NoteExample="@note?.Example"
+                   ErrorMessage="@saveErrorMessage"
+                   OnSave="SaveNoteChanges"
+                   OnCancel="CloseEditModal" />
 </div>
 
 @code {
