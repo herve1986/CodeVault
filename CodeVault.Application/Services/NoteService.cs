@@ -47,7 +47,7 @@ public class NoteService(INoteRepository noteRepository) : INoteService
         };
     }
 
-    async Task<updateNoteDto> INoteService.UpdateAsync(Guid id, updateNoteDto noteDto, CancellationToken cancellationToken)
+    async Task<UpdateNoteDto> INoteService.UpdateAsync(Guid id, UpdateNoteDto noteDto, CancellationToken cancellationToken)
     {
         var existingNote = await noteRepository.GetByIdAsync(id, cancellationToken);
         if (existingNote is null)
@@ -66,7 +66,7 @@ public class NoteService(INoteRepository noteRepository) : INoteService
 
         var updated = await noteRepository.UpdateAsync(note, cancellationToken);
 
-        return new updateNoteDto
+        return new UpdateNoteDto
         {
             Title = updated.Title,
             Definition = updated.Definition,

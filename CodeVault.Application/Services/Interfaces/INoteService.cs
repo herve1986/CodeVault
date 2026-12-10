@@ -6,6 +6,6 @@ public interface INoteService
 {
     Task<NoteByIdDto> GetByIdAsync(Guid id, CancellationToken cancellationToken);
     Task<NoteDto> CreateAsync(CreateNoteDto noteDto, CancellationToken cancellationToken);
-    Task<updateNoteDto> UpdateAsync(Guid id, updateNoteDto upadteNoteDto, CancellationToken cancellationToken);
+    Task<UpdateNoteDto> UpdateAsync(Guid id, UpdateNoteDto upadteNoteDto, CancellationToken cancellationToken);
     Task DeleteAsync(Guid id, CancellationToken cancellationToken);
 }

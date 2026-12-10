@@ -18,8 +18,8 @@
 
                 @if (note is not null)
                     {
-                        <button class="rounded-lg bg-blue-600 py-1 px-2 text-white transition hover:bg-blue-700"
-                                @onclick="() => OpenEditModal(note)"
+                        <button class="rounded-lg bg-blue-600 py-1 px-2 mt-2 text-white transition hover:bg-blue-700"
+                                @onclick="() => showEditModal = true"
                                 title="Modifier">
                             <i class="fa-solid fa-pen-to-square text-xs"></i>
                         </button>
@@ -90,15 +90,16 @@
 @code {
     [Parameter]
     public Guid NoteId { get; set; }
-
     private NoteByIdDto? note;
     private bool isLoading = true;
     private bool notFound;
     private string? errorMessage;
     private bool showEditModal;
-    private string editingNoteDefinition = "";
-    private string editingNoteExample = "";
-    private string editingNoteTitle = "";
+    private string? saveErrorMessage;
+ 
+
+    private void BackToVault() =>
+        NavigationManager.NavigateTo("/codevault");
 
     protected override async Task OnParametersSetAsync()
     {
@@ -125,20 +126,33 @@
         }
     }
 
-    private void BackToVault() =>
-        NavigationManager.NavigateTo("/codevault");
-
-
-    private void OpenEditModal(NoteByIdDto noteByIdDto)
-    {
-        editingNoteTitle = noteByIdDto.Title;
-        editingNoteDefinition = noteByIdDto.Definition ?? "";
-        editingNoteExample = noteByIdDto.Example ?? "";
-        showEditModal = true;
-    }
 
     private void CloseEditModal()
     {
         showEditModal = false;
+        saveErrorMessage = null;
+    }
+
+    private async Task SaveNoteChanges(UpdateNoteDto dto)
+    {
+        if (note is null)
+            return;
+
+        saveErrorMessage = null;
+
+        try
+        {
+            await NoteApiClient.UpdateNoteAsync(NoteId, dto);
+
+            note.Title = dto.Title;
+            note.Definition = dto.Definition;
+            note.Example = dto.Example;
+
+            showEditModal = false;
+        }
+        catch (Exception ex)
+        {
+            saveErrorMessage = $"Erreur lors de la mise à jour : {ex.Message}";
+        }
     }
 }

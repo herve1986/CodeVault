@@ -2,7 +2,7 @@
 
 namespace CodeVault.Application.Dtos.NoteDtos;
 
-public record updateNoteDto
+public record UpdateNoteDto
 {
     public required string Title { get; set; }
     public string? Example { get; set; }

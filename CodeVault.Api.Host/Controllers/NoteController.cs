@@ -23,7 +23,7 @@ public class NoteController(INoteService noteService): ControllerBase
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<ActionResult<updateNoteDto>> Update(Guid id, [FromBody] updateNoteDto noteDto, CancellationToken cancellationToken)
+    public async Task<ActionResult<UpdateNoteDto>> Update(Guid id, [FromBody] UpdateNoteDto noteDto, CancellationToken cancellationToken)
     {
         var updatedNote = await noteService.UpdateAsync(id, noteDto, cancellationToken);
         return Ok(updatedNote);
