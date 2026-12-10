@@ -4,6 +4,7 @@
 @inject NavigationManager NavigationManager
 @inject NoteApiClient NoteApiClient
 @using BlazorApp.Components.Notes
+@inject IJSRuntime JSRuntime
 
 <PageTitle>@(note?.Title ?? "Note") - CodeVault</PageTitle>
 
@@ -13,29 +14,28 @@
         <div class="mb-6 flex items-center justify-between gap-3">
             <div>
                 <p class="text-sm text-cyan-300">Fiche de note</p>
-                <h1 class="text-2xl font-semibold sm:text-3xl">
+                <h1 class="flex items-center mt-2 gap-3 text-2xl font-semibold sm:text-3xl">
                     @(note?.Title ?? "Note")
-                </h1>
 
-                @if (note is not null)
+                    @if (note is not null)
                     {
-                        <button class="rounded-lg bg-blue-600 py-1 px-2 mt-2 text-white transition hover:bg-blue-700"
+                        <button class="inline-flex items-center justify-center rounded-lg bg-blue-600 p-2 text-white transition hover:bg-blue-700"
                                 @onclick="() => showEditModal = true"
                                 title="Modifier">
-                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            <i class="fa-solid fa-pen-to-square text-sm"></i>
+                        </button>
+
+                        <button class="inline-flex items-center justify-center rounded-lg bg-red-600 p-2 text-white transition hover:bg-red-700"
+                                @onclick="ConfirmDelete"
+                                title="Supprimer">
+                            <i class="fa-solid fa-trash-can text-sm"></i>
                         </button>
                     }
-
-                @* <button class="rounded-lg bg-red-600 py-1 px-2 text-white transition hover:bg-red-700 items-center justify-center"
-                        @onclick="() => DeleteNotebook(note.Id)"
-                        title="Supprimer">
-
-                    <i class="fa-solid fa-trash-can text-xs"></i>
-                </button> *@
+                </h1>
             </div>
 
             <button type="button"
-                    class="rounded-2xl border border-slate-700 px-4 py-3 text-sm text-slate-200 hover:bg-slate-900"
+                    class="rounded-2xl border border-slate-700 px-4 py-3 mt-2 text-sm text-slate-200 hover:bg-slate-900"
                     @onclick="BackToVault">
                 <i class="fa-solid fa-arrow-left mr-2"></i>
                 Retour
@@ -161,6 +161,34 @@
         catch (Exception ex)
         {
             saveErrorMessage = $"Erreur lors de la mise à jour : {ex.Message}";
+        }
+    }
+
+
+    private async Task DeleteNote(Guid noteId)
+    {
+        if (note is null)
+            return;
+        try
+        {
+            await NoteApiClient.DeleteNoteAsync(noteId);
+            NavigationManager.NavigateTo("/codevault");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Erreur lors de la suppression de la note : {ex.Message}";
+        }
+    }
+
+    private async Task ConfirmDelete()
+    {
+        bool confirmed = await JSRuntime.InvokeAsync<bool>(
+            "confirm",
+            "Voulez-vous vraiment supprimer cette note ? Cette action est irréversible.");
+
+        if (confirmed)
+        {
+            await DeleteNote(NoteId);
         }
     }
 }

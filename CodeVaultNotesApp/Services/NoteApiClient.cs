@@ -50,4 +50,14 @@ public class NoteApiClient(HttpClient httpClient)
             ?? throw new InvalidOperationException(
                 "Impossible de récupérer la note mise à jour.");
     }
+
+    public async Task DeleteNoteAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var response = await httpClient.DeleteAsync(
+            $"api/Note/{id}",
+            cancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
 }
