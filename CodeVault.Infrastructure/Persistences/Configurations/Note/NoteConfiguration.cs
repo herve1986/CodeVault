@@ -11,9 +11,11 @@ namespace CodeVault.Infrastructure.Persistences.Configurations.Note
                .HasMaxLength(64)
                .IsRequired();
             builder.Property(x => x.Example)
-                .HasMaxLength(2048);
+                .HasMaxLength(2048)
+                .IsRequired(false);
             builder.Property(x => x.Definition)
-                .HasMaxLength(2048);
+                .HasMaxLength(2048)
+                .IsRequired(false);
         }
     }
 }
