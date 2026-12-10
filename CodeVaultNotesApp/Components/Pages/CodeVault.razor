@@ -1,6 +1,6 @@
 @page "/"
 @page "/codevault"
-@using BlazorApp.Components.Notebook
+@using BlazorApp.Components.Notebooks
 @using global::CodeVault.Application.Dtos.NotebookDtos
 @using BlazorApp.Services
 @inject NavigationManager NavigationManager
@@ -22,8 +22,6 @@
                     </div>
                 </div>
 
-               
-
                 <div class="mt-5 grid grid-cols-2 gap-3 text-center">
                     <div class="rounded-2xl bg-slate-950 p-3">
                         <p class="text-xl font-semibold">@notebooks.Count</p>
@@ -33,6 +31,25 @@
                         <p class="text-xl font-semibold">@(selectedNotebook?.NoteDto?.Count ?? 0)</p>
                         <p class="text-xs text-slate-400">Notes</p>
                     </div>
+                </div>
+
+                <div class="mt-3">
+                    <h1>Ajouter un cahier</h1>
+
+                    <InputText @bind-Value="notebookName"
+                               placeholder="Nom du cahier..."
+                               class="rounded-xl border p-2 mt-1 text-black placeholder:text-black" />
+
+                    <button @onclick="CreateNotebook"
+                            disabled="@isCreatingNotebook"
+                            class="rounded-xl bg-cyan-500 px-4 py-2 disabled:opacity-50">
+                        @(isCreatingNotebook ? "Création..." : "Créer")
+                    </button>
+
+                    @if(errorMessage is not null)
+                    {
+                    <p class="text-sm text-red-400 mt-2">@errorMessage</p>
+                    }
                 </div>
 
                 <div class="mt-6">
@@ -165,6 +182,8 @@
     private bool showEditModal;
     private Guid editingNotebookId;
     private string editingNotebookName = "";
+    private string notebookName = "";
+    private bool isCreatingNotebook; // Flag to indicate if a notebook is being created
 
     private IEnumerable<NotebookNoteDto> notes =>
         (selectedNotebook?.NoteDto ?? Enumerable.Empty<NotebookNoteDto>())
@@ -253,7 +272,7 @@
         try
         {
             await NotebookApiClient.DeleteNotebookAsync(notebookId, CancellationToken.None);
-        
+
             // Reload notebooks
             notebooks = (await NotebookApiClient.GetAllAsync()).ToList();
 
@@ -301,22 +320,63 @@
         {
             await NotebookApiClient.UpdateNotebookAsync(
                 editingNotebookId,
-                new UpdateNotebookDto { Name = name.Trim() },
+                new UpdateNotebookDto 
+                { 
+                    Name = name.Trim() 
+                },
                 CancellationToken.None);
 
+            // actualise notebook
             notebooks = (await NotebookApiClient.GetAllAsync()).ToList();
 
-            var updated = notebooks.FirstOrDefault(
-                n => n.Id == editingNotebookId);
+            var updated = notebooks.FirstOrDefault(n => n.Id == editingNotebookId);
 
             if (updated != null)
+            {
                 await SelectNotebookByIdAsync(updated);
+            }
 
             showEditModal = false;
         }
         catch (Exception ex)
         {
             errorMessage = ex.Message;
+        }
+    }
+
+    private async Task CreateNotebook()
+    {
+        if (isCreatingNotebook || string.IsNullOrWhiteSpace(notebookName))
+        {
+            errorMessage = "Le nom du notebook est obligatoire.";
+            return;
+        }
+
+        isCreatingNotebook = true;
+        errorMessage = null;
+
+        try
+        {
+            var newNotebook = await NotebookApiClient.CreateNotebookAsync(
+                new CreateNotebookDto
+                {
+                    Name = notebookName.Trim()
+                },
+                CancellationToken.None);
+
+            // actualise notebook
+            notebooks = (await NotebookApiClient.GetAllAsync()).ToList();
+
+            // empty input field
+            notebookName = "";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isCreatingNotebook = false;
         }
     }
 }

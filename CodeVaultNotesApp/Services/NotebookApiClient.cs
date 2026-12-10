@@ -42,4 +42,18 @@ public class NotebookApiClient(HttpClient httpClient)
         return await response.Content.ReadFromJsonAsync<NotebookGetByIdDto>(cancellationToken: cancellationToken)
             ?? throw new InvalidOperationException($"Failed to update notebook with ID {id}.");
     }
+
+    public async Task<CreateNotebookDto> CreateNotebookAsync(CreateNotebookDto createNotebookDto, CancellationToken cancellationToken)
+    {
+        var response = await httpClient.PostAsJsonAsync(
+            $"api/Notebooks",
+            createNotebookDto,
+            cancellationToken
+            );
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<CreateNotebookDto>(cancellationToken: cancellationToken)
+            ?? throw new InvalidOperationException($"Failed to create notebook.");
+    }
 }
